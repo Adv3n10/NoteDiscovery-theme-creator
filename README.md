@@ -7,15 +7,22 @@ Single HTML file. No build step, no dependencies, works offline.
 ## Features
 
 - **Live preview** of the NoteDiscovery UI: icon rail, sidebar, toolbar, split editor and markdown preview, status colours, buttons and shadows
-- **Hover anything in the preview** to see which variables colour it and their values, and **click it** to jump to that colour
+- **Hover or Tab to anything in the preview** to see which variables colour it and their values, and **click it** (or press Enter) to jump to that colour. Switch the preview between Split, Editor and Preview
+- **Lock colours** you like and the generator keeps them
 - **Every theme variable** from the [theme docs](https://github.com/gamosoft/NoteDiscovery/blob/main/documentation/THEMES.md), with a colour picker, hex/rgba field, opacity slider for `--accent-light`, and optional variables you can switch on or off
 - **12 built-in themes** to start from (Dracula, Nord, Gruvbox, ...), shown as a grid with mini previews
-- **Generator** that builds a full palette from one accent colour, dark or light, and keeps text readable (or press **Surprise me**)
+- **Generator** that builds a full palette from one accent colour in a perceptual colour space (OKLCH):
+  - **Dark, Black or Light** base
+  - **Harmony**: monochrome, analogous, complementary, split-complementary or triadic, applied to surfaces and bold/italic colours
+  - **Vibrancy** (muted, balanced, vivid), **Contrast** (soft, standard, high) and **Surface tint** (neutral to tinted)
+  - every result passes all readability checks, without touching locked colours
+  - a **Variations** strip with the other harmonies and nearby hues, and a smarter **Surprise me**
 - **Three-colour palette**: choose background, text and accent, and the rest is derived for you
 - **Readability panel** that checks 15 text and background pairs (WCAG ratios), from body text to inline code, buttons and status messages
-- **Undo and redo**, autosave in your browser, a changed-colour marker and per-colour reset to the starting value
+- **Undo and redo** (also from the toast after loading or generating), autosave in your browser, a changed-colour marker and per-colour reset to the loaded theme
+- Warns when the light/dark type doesn't match the background, and offers to **adapt the colours**
 - **Screen colour picker** (eyedropper) in Chromium-based browsers
-- **Share a theme as a link**
+- **Share a theme as a link** (from a downloaded copy, the link opens the online version)
 - **Export**: validated CSS with the `@theme-type` header, colour swatches in the code view, download or copy, plus install steps
 - **Import** a theme `.css` or saved project `.json` by dropping the file, choosing it, or pasting its contents
 - **Save project** as `.json` to keep optional toggles, auto settings and shadow intensity
