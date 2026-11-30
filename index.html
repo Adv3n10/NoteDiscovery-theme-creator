@@ -111,9 +111,29 @@ button{cursor:pointer}
 .preset .pt{min-width:0}
 .preset span{display:block;font-size:12.5px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .preset small{display:block;font-size:11px;color:var(--faint);font-weight:400}
-.gen{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.gen .btn{flex:1}
-.gen .seg{flex:none}
+.gen{display:grid;grid-template-columns:52px 1fr 1fr;gap:8px}
+.gen>.sw{grid-column:1;grid-row:1/3;width:auto!important;min-height:0!important}
+.gen .seg{grid-column:2/4;grid-row:1}
+#gen{grid-column:2;grid-row:2}
+#rand{grid-column:3;grid-row:2}
+.seg.s5{grid-template-columns:repeat(5,1fr);grid-auto-flow:row}
+.seg.s5 button{font-size:11.5px;padding:6px 0}
+.seg.s3{grid-template-columns:repeat(3,1fr);grid-auto-flow:row}
+.seg.s3 button{padding:6px 0}
+details.gopts{margin-top:10px}
+details.gopts>summary{list-style:none;display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:550;color:var(--muted);cursor:pointer;user-select:none;border-radius:6px;padding:2px 4px;margin-left:-4px}
+details.gopts>summary::-webkit-details-marker{display:none}
+details.gopts>summary:hover{color:var(--fg)}
+details.gopts .chev{width:14px;height:14px}
+.opt-l{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+.rng{display:flex;align-items:center;gap:8px}
+.rng small{font-size:11px;color:var(--faint);flex:none}
+.vars{display:flex;gap:6px;flex-wrap:wrap}
+.vars button{padding:3px;border:1px solid var(--line);background:var(--panel-2);border-radius:10px;display:grid;transition:border-color .15s,transform .1s}
+.vars button:hover{border-color:var(--line-strong)}
+.vars button:active{transform:scale(.96)}
+.vars button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.vars button:disabled{opacity:.45;cursor:progress}
 .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:end;margin-top:10px}
 .tri label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted)}
 .tri .sw{min-height:32px}
@@ -170,6 +190,9 @@ input.hex.bad{border-color:var(--bad);box-shadow:0 0 0 3px var(--bad-soft)}
 .tiny:hover{background:var(--field);color:var(--fg)}
 .tiny svg{width:14px;height:14px}
 .row:not(.mod) .reset{opacity:0;pointer-events:none;visibility:hidden}
+.row .lock{opacity:.55}
+.row:hover .lock,.row .lock:focus-visible{opacity:1}
+.row.locked .lock{color:var(--accent);opacity:1}
 .shadow-row{display:flex;align-items:center;gap:10px;padding:4px 8px 12px}
 .shadow-row small{font-family:var(--f-mono);font-size:11px;color:var(--muted);width:40px;text-align:right}
 
@@ -246,6 +269,11 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line-strong)
 .toasts{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:calc(100vw - 32px)}
 .toast{background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:11px;font-size:13px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:tin .22s ease-out}
 .toast.err{background:var(--bad);color:#fff}
+.topv{display:none}
+@media (max-width:980px){.toasts{bottom:calc(72px + env(safe-area-inset-bottom,0px))}.topv{display:inline-flex;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.3)}}
+.toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px;padding-right:8px}
+.toast button{border:0;border-radius:8px;padding:4px 10px;font-weight:650;font-size:12.5px;background:color-mix(in srgb,var(--bg) 18%,transparent);color:inherit}
+.toast button:hover{background:color-mix(in srgb,var(--bg) 30%,transparent)}
 @keyframes tin{from{opacity:0;transform:translateY(8px) scale(.97)}}
 
 @media (max-width:640px){
@@ -326,7 +354,10 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line-strong)
 .nd-app ::-webkit-scrollbar { width: 10px; height: 10px; }
 .nd-app ::-webkit-scrollbar-track { background: var(--bg-tertiary); }
 .nd-app ::-webkit-scrollbar-thumb { background: var(--border-primary); border-radius: 6px; }
-@container (max-width: 560px) { .nd-prev { display: none; } }
+/* narrow: split stacks source above the rendered preview instead of hiding it */
+@container (max-width: 560px) { .nd-split[data-m="split"] { flex-direction: column; } .nd-split[data-m="split"] .nd-prev { border-left: 0; border-top: 1px solid var(--border-primary); } }
+.nd-split[data-m="edit"] .nd-prev, .nd-split[data-m="prev"] .nd-edit { display: none; }
+.nd-split[data-m="prev"] .nd-prev { border-left: 0; }
 /* highlight.js — the app loads github.min.css (light) or github-dark.min.css (dark) */
 .nd-app[data-type="light"] { --h-kw:#d73a49; --h-str:#032f62; --h-com:#6a737d; --h-title:#6f42c1; --h-bi:#e36209; --h-num:#005cc5; }
 .nd-app[data-type="dark"]  { --h-kw:#ff7b72; --h-str:#a5d6ff; --h-com:#8b949e; --h-title:#d2a8ff; --h-bi:#ffa657; --h-num:#79c0ff; }
@@ -896,11 +927,19 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line-strong)
         <p class="eyebrow">Generate from one colour</p>
         <div class="gen">
           <div class="sw" style="width:42px;min-height:32px;flex:none"><i id="gen-c-sw"></i><input type="color" id="gen-c" value="#7c6cf2" aria-label="Accent colour to generate from"></div>
-          <div class="seg" role="group" aria-label="Generate as" id="gen-type"><button type="button" data-t="dark">Dark</button><button type="button" data-t="light">Light</button></div>
+          <div class="seg" role="group" aria-label="Generate as" id="gen-type"></div>
           <button class="btn sm" id="gen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Generate</button>
-          <button class="btn sm" id="rand" title="Random accent and type"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>Surprise me</button>
+          <button class="btn sm" id="rand" title="Random colour, harmony and vibrancy for the chosen type"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>Surprise me</button>
         </div>
-        <p class="help">Builds every surface, text, border and status colour around the accent, and keeps text readable.</p>
+        <p class="help">Builds every surface, text, border, status and syntax colour around the accent, and keeps text readable. Locked colours are kept.</p>
+        <div id="vars-wrap" hidden><span class="opt-l" id="l-vars">Variations</span><div class="vars" id="vars" role="group" aria-labelledby="l-vars"></div></div>
+        <details class="gopts" id="gen-opts">
+          <summary>Options<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <span class="opt-l" id="l-harmony">Harmony <small>(how bold, italic and surfaces relate to the accent)</small></span><div class="seg s5" role="group" aria-labelledby="l-harmony" id="o-harmony"></div>
+          <span class="opt-l" id="l-vibrancy">Vibrancy</span><div class="seg s3" role="group" aria-labelledby="l-vibrancy" id="o-vibrancy"></div>
+          <span class="opt-l" id="l-contrast">Contrast</span><div class="seg s3" role="group" aria-labelledby="l-contrast" id="o-contrast"></div>
+          <label class="opt-l" for="o-tint">Surface tint</label><div class="rng"><small aria-hidden="true">Neutral</small><input type="range" id="o-tint" min="0" max="100" step="5"><small aria-hidden="true">Tinted</small></div>
+        </details>
         <div class="tri">
           <label>Background<div class="sw"><i id="qBg-sw"></i><input type="color" id="qBg" aria-label="Background"></div></label>
           <label>Text<div class="sw"><i id="qTx-sw"></i><input type="color" id="qTx" aria-label="Text"></div></label>
@@ -915,7 +954,7 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line-strong)
       <p class="eyebrow">Theme details</p>
       <div class="fields">
         <label class="fld"><span>Theme ID (file name and <code>data-theme</code>)</span><input id="fId" class="mono" spellcheck="false"></label>
-        <label class="fld"><span>Emoji</span><input id="fIcon" maxlength="8" style="text-align:center"></label>
+        <label class="fld" title="Shown next to the theme name in NoteDiscovery's theme menu. Not part of the .css: add it to backend/themes.py (see install steps)."><span>Menu icon</span><input id="fIcon" maxlength="8" style="text-align:center" aria-label="Menu icon (emoji)"></label>
         <label class="fld full"><span>Description (comment in the file)</span><input id="fDesc"></label>
         <div class="fld full"><span>Theme type, written as <code>@theme-type</code> (Mermaid and charts use it)</span>
           <div class="seg" role="group" aria-label="Theme type" id="typeSeg"><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></div></div>
@@ -928,7 +967,8 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line-strong)
   <section class="stage">
     <div class="canvas">
       <div class="canvas-head">
-        <div><h2>Live preview <span class="tbadge" id="typeBadge"></span></h2><p>Hover an element to see its colours. Click it to edit. Hover a colour row to outline where it is used.</p></div>
+        <div><h2>Live preview <span class="tbadge" id="typeBadge"></span></h2><p id="pvHelp">Hover or Tab to an element to see its colours. Click it, or press Enter, to edit. Hover a colour row to outline where it is used.</p></div>
+        <div class="seg" role="group" aria-label="Preview layout" id="pvMode"><button type="button" data-m="split" title="Markdown source and rendered preview">Split</button><button type="button" data-m="edit" title="Markdown source only">Editor</button><button type="button" data-m="prev" title="Rendered preview only">Preview</button></div>
       </div>
       <div class="nd-app" id="app"></div>
     </div>
@@ -977,6 +1017,7 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line-strong)
 </main>
 
 <input type="file" id="file" accept=".css,.json,text/css,application/json" hidden>
+<button class="btn primary topv" id="topv" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg><span>Preview</span></button>
 <div class="tip" id="tip" hidden></div>
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
@@ -1388,7 +1429,9 @@ const store = {
 };
 
 /* ================= State ================= */
-let S, origin = null;
+let S, origin = null, lastGen = null;
+/* colours the generator keeps as they are */
+const locks = new Set();
 function freshState(){
   const base = PRESETS.find(p => p.id === 'dark') || PRESETS[0];
   const s = loadPreset(base, {name:'My Awesome Theme', id:'my-awesome-theme', icon:'🚀', desc:'A beautiful custom theme'});
@@ -1442,7 +1485,7 @@ function eff(k){
 /* ================= Derive helpers ================= */
 function deriveAccent(){
   const a = parseColor(S.vars['--accent-primary']); if (!a) return;
-  if (S.autoHover) { const hsl = rgb2hsl(a); hsl.l = Math.max(0, Math.min(1, hsl.l + (curType() === 'dark' ? .08 : -.08))); S.vars['--accent-hover'] = toHex(hsl2rgb(hsl)); }
+  if (S.autoHover) S.vars['--accent-hover'] = hoverOf(a, curType() === 'light');
   if (S.autoLight) S.vars['--accent-light'] = toRgba(a, S.lightAlpha);
 }
 function applyShadows(){
@@ -1461,60 +1504,170 @@ function quickPalette(bgS, txS, acS){
 }
 
 /* ================= Palette generator ================= */
-const HX = (h, s, l) => toHex(hsl2rgb({h:(((h % 360) + 360) % 360) / 360, s:Math.max(0, Math.min(1, s / 100)), l:Math.max(0, Math.min(1, l / 100))}));
-/* nudge lightness until the colour reaches the contrast target on bg */
-const cOf = (hsl, bg) => contrast(parseColor(toHex(hsl2rgb(hsl))), bg);
-function fit(hex, bgHex, min, dir){
-  const bg = parseColor(bgHex), hsl = rgb2hsl(parseColor(hex));
-  for (let i = 0; i < 80 && cOf(hsl, bg) < min; i++) { hsl.l = Math.max(0, Math.min(1, hsl.l + dir * .012)); if (hsl.l === 0 || hsl.l === 1) break; }
-  return toHex(hsl2rgb(hsl));
+/* OKLCH (perceptual) <-> sRGB, gamut-mapped by reducing chroma */
+const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+const gam = v => 255 * (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+function rgb2oklch(p){
+  const r = lin(p.r), g = lin(p.g), b = lin(p.b);
+  const l = Math.cbrt(.4122214708*r + .5363325363*g + .0514459929*b), m = Math.cbrt(.2119034982*r + .6806995451*g + .1073969566*b), s = Math.cbrt(.0883024619*r + .2817188376*g + .6299787005*b);
+  const A = 1.9779984951*l - 2.428592205*m + .4505937099*s, B = .0259040371*l + .7827717662*m - .808675766*s;
+  return {L:.2104542553*l + .793617785*m - .0040720468*s, C:Math.hypot(A, B), h:(Math.atan2(B, A) * 180 / Math.PI + 360) % 360};
 }
-function generate(acHex, type){
-  const ac = parseColor(acHex), {h:h1, s:s1} = rgb2hsl(ac), h = h1 * 360, ns = Math.min(s1 * 100, 32);
-  const dark = type === 'dark', d = dark ? 1 : -1, V = {};
-  if (dark) Object.assign(V, {
-    '--bg-primary':HX(h, ns*.6, 12), '--bg-secondary':HX(h, ns*.6, 9), '--bg-tertiary':HX(h, ns*.5, 16), '--bg-hover':HX(h, ns*.5, 19), '--bg-active':HX(h, ns*.5, 24),
-    '--text-primary':HX(h, ns*.4, 94), '--text-secondary':HX(h, ns*.3, 80), '--text-tertiary':HX(h, ns*.3, 60),
-    '--border-primary':HX(h, ns*.5, 22), '--border-secondary':HX(h, ns*.5, 18),
-    '--success':HX(150, 60, 58), '--error':HX(0, 85, 70), '--warning':HX(42, 90, 60) });
-  else Object.assign(V, {
-    '--bg-primary':HX(h, ns, 99), '--bg-secondary':HX(h, ns, 96.5), '--bg-tertiary':HX(h, ns, 93.5), '--bg-hover':HX(h, ns, 91), '--bg-active':HX(h, ns, 86),
-    '--text-primary':HX(h, ns*.6, 13), '--text-secondary':HX(h, ns*.4, 30), '--text-tertiary':HX(h, ns*.3, 44),
-    '--border-primary':HX(h, ns*.8, 85), '--border-secondary':HX(h, ns*.8, 89),
-    '--success':HX(150, 70, 28), '--error':HX(0, 70, 44), '--warning':HX(32, 95, 32) });
-  const bg = V['--bg-primary'];
-  /* accent must read on the code-block surface (the harder of the two backgrounds) */
-  let acc = fit(toHex(ac), V['--bg-tertiary'], 4.5, d);
-  if (dark) {
-    /* buttons put white text on the accent: darken while that stays below 3:1, without losing 4.5:1 on code blocks */
-    const W = {r:255,g:255,b:255}, t = parseColor(V['--bg-tertiary']), hsl = rgb2hsl(parseColor(acc));
-    for (let i = 0; i < 80 && cOf(hsl, W) < 3; i++) { const n = {...hsl, l:hsl.l - .01}; if (cOf(n, t) < 4.5) break; hsl.l = n.l; }
-    acc = toHex(hsl2rgb(hsl));
+function oklchLin(L, C, h){
+  const a = C * Math.cos(h * Math.PI / 180), b = C * Math.sin(h * Math.PI / 180);
+  const l = (L + .3963377774*a + .2158037573*b) ** 3, m = (L - .1055613458*a - .0638541728*b) ** 3, s = (L - .0894841775*a - 1.291485548*b) ** 3;
+  return [4.0767416621*l - 3.3077115913*m + .2309699292*s, -1.2684380046*l + 2.6097574011*m - .3413193965*s, -.0041960863*l - .7034186147*m + 1.707614701*s];
+}
+const inGamut = v => v.every(x => x >= -1e-5 && x <= 1 + 1e-5);
+function O(L, C, h){
+  L = clamp(L, 0, 1); C = Math.max(0, C); h = ((h % 360) + 360) % 360;
+  let v = oklchLin(L, C, h);
+  if (!inGamut(v)) { let lo = 0, up = C; for (let i = 0; i < 18; i++) { const mid = (lo + up) / 2; if (inGamut(oklchLin(L, mid, h))) lo = mid; else up = mid; } v = oklchLin(L, lo, h); }
+  return '#' + v.map(x => h2(gam(clamp(x, 0, 1)))).join('');
+}
+/* fast parse for the generator's own #rrggbb / rgba() output; anything else goes through the browser */
+function pc(s){
+  if (/^#[0-9a-f]{6}$/i.test(s)) return {r:parseInt(s.slice(1,3),16), g:parseInt(s.slice(3,5),16), b:parseInt(s.slice(5,7),16), a:1};
+  const m = /^rgba?\(\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\s*\)$/.exec(s);
+  return m ? {r:+m[1], g:+m[2], b:+m[3], a:m[4] === undefined ? 1 : +m[4]} : parseColor(s);
+}
+const toOk = hex => rgb2oklch(pc(hex));
+/* accent hover: a step lighter on dark themes, darker on light ones (shared by the generator and "Derive hover") */
+const hoverOf = (c, light) => { const o = rgb2oklch(c); return O(o.L + (light ? -.06 : .06), o.C, o.h); };
+
+const HARMONY = [['mono','Mono','Monochrome'],['analogous','Analog','Analogous'],['complementary','Compl.','Complementary'],['split','Split','Split-complementary'],['triadic','Triad','Triadic']];
+/* Hue offsets from the accent per role: [surfaces, bold, italic] */
+const HUES = {mono:[0,0,0], analogous:[-20,40,-40], complementary:[180,180,0], split:[210,150,210], triadic:[240,120,240]};
+const GEN_TYPES = [['dark','Dark'],['black','Black'],['light','Light']];
+const GEN_OPTS = {harmony:HARMONY, vibrancy:[['muted','Muted'],['balanced','Balanced'],['vivid','Vivid']], contrast:[['soft','Soft'],['standard','Standard'],['high','High']]};
+const GEN_DEF = {type:'dark', harmony:'analogous', vibrancy:'balanced', contrast:'standard', tint:40};
+const genOut = t => t === 'light' ? 'light' : 'dark';
+/* status hues lean a little toward the accent so they belong to the palette, but stay recognisable */
+const lean = (h, to, amt) => { const d = ((to - h + 540) % 360) - 180; return h + clamp(d * amt, -14, 14); };
+
+/* Raw palette (before the contrast pass) for accent hex + options */
+function palette(hex, o){
+  const a = toOk(hex), vib = {muted:.55, balanced:1, vivid:1.35}[o.vibrancy] ?? 1, k = {soft:-1, standard:0, high:1}[o.contrast] ?? 0;
+  const t = clamp(+o.tint || 0, 0, 100) / 100, light = o.type === 'light', blk = o.type === 'black', grey = a.C < .02;
+  const [hb, hB, hI] = (HUES[o.harmony] || HUES.analogous).map(d => a.h + d);
+  /* surface chroma: tint slider from neutral grey to clearly tinted */
+  const sc = grey ? 0 : (light ? .004 + .03 * t : .004 + .04 * t) * Math.min(vib, 1.15), tc = grey ? 0 : Math.min(sc * .5 + .006, .025);
+  const accent = grey || o.vibrancy === 'balanced' ? toHex(pc(hex)) : O(a.L, o.vibrancy === 'muted' ? Math.min(a.C, .09) : Math.max(a.C * 1.2, .17), a.h);
+  const ac = Math.max(.08, Math.min(a.C, .2)), hc = grey ? .02 : ac * .85 * vib, stc = clamp(.13 * vib, .06, .2);
+  const st = (h, L) => O(L, stc, lean(h, a.h, grey ? 0 : .12));
+  let V;
+  if (light) {
+    const d = k * .012, f = k * .05;
+    V = {'--bg-primary':O(.99 + d, sc * .35, hb), '--bg-secondary':O(.965 + d, sc * .7, hb), '--bg-tertiary':O(.94 + d, sc * .9, hb), '--bg-hover':O(.92 + d, sc, hb), '--bg-active':O(.875 + d, sc * 1.1, hb),
+      '--text-primary':O(.24 - f, tc, hb), '--text-secondary':O(.43 - f, tc * .8, hb), '--text-tertiary':O(.56 - f, tc * .6, hb),
+      '--border-primary':O(.87 + d, sc * .9, hb), '--border-secondary':O(.91 + d, sc * .7, hb),
+      '--success':st(150, .5 - f / 2), '--error':st(25, .52 - f / 2), '--warning':st(65, .56 - f / 2),
+      '--syntax-bold':O(.5 - f / 2, hc, hB), '--syntax-italic':O(.48 - f / 2, hc * .85, hI)};
+  } else {
+    const d = k * .025, f = k * .03, z = blk ? -.07 : 0, bg = .205 - d + z;
+    V = {'--bg-primary':O(bg, sc, hb), '--bg-secondary':O(bg - .03, sc * .9, hb), '--bg-tertiary':O(bg + .035, sc, hb), '--bg-hover':O(bg + .065, sc * 1.05, hb), '--bg-active':O(bg + .1, sc * 1.1, hb),
+      '--text-primary':O(.95 + f, tc, hb), '--text-secondary':O(.83 + f, tc * .9, hb), '--text-tertiary':O(.67 + f, tc * .7, hb),
+      '--border-primary':O(bg + .09, sc * 1.1, hb), '--border-secondary':O(bg + .055, sc, hb),
+      '--success':st(150, .78 + f), '--error':st(25, .72 + f), '--warning':st(75, .82 + f),
+      '--syntax-bold':O(.82 + f, hc, hB), '--syntax-italic':O(.8 + f, hc * .85, hI)};
   }
-  const ah = rgb2hsl(parseColor(acc));
-  V['--accent-primary'] = acc;
-  V['--accent-hover'] = toHex(hsl2rgb({...ah, l:Math.max(0, Math.min(1, ah.l + d * .08))}));
-  V['--accent-light'] = toRgba(parseColor(acc), dark ? .18 : .12);
-  V['--syntax-bold'] = fit(HX(h + 180, 75, dark ? 70 : 36), bg, 4.5, d);
-  V['--syntax-italic'] = fit(HX(h + 40, 65, dark ? 78 : 38), bg, 4.5, d);
-  V['--link-color'] = acc; V['--link-internal'] = acc; V['--link-broken'] = V['--text-tertiary'];
-  const base = SHADOW_BASE[type];
-  SHADOW_KEYS.forEach((k, i) => { V[k] = SHADOW_FMT[i](base[i]); });
+  /* in mono, tell bold and italic apart by lightness instead of hue */
+  if (o.harmony === 'mono') V['--syntax-italic'] = O(light ? .38 : .88, hc * .6, hI);
+  V['--accent-primary'] = accent;
   return V;
 }
-function applyGenerated(acHex, type, msg){
-  S.vars = generate(acHex, type);
-  OPT_KEYS.forEach(k => { S.optional[k] = k === '--syntax-bold' || k === '--syntax-italic'; });
-  S.typeMode = detectType(S.vars) === type ? 'auto' : type;
-  S.autoHover = true; S.autoLight = true; S.lightAlpha = type === 'dark' ? .18 : .12; S.shadowScale = 1; S.from = '';
-  origin = clone(S); update(); toast(msg);
+/* Values that follow the accent (unless locked) */
+function genSync(V, o, keep){
+  const acc = pc(V['--accent-primary']), ah = rgb2oklch(acc), light = o.type === 'light';
+  if (!('--accent-hover' in keep)) V['--accent-hover'] = hoverOf(acc, light);
+  if (!('--accent-light' in keep)) V['--accent-light'] = toRgba(acc, light ? .12 : .18);
+  ['--link-color','--link-internal'].forEach(k => { if (!(k in keep)) V[k] = toHex(acc); });
+  if (!('--link-broken' in keep)) V['--link-broken'] = V['--text-tertiary'];
+}
+/* Contrast the way the readability panel measures it */
+function genSurface(V, k){ const c = pc(V[k]); return c.a >= 1 ? c : over(c, pc(V[k === '--accent-light' ? '--bg-secondary' : '--bg-primary'])); }
+const genRatio = (V, p) => { const bg = genSurface(V, p.bg); return contrast(over(pc(p.fg[0] === '#' ? p.fg : V[p.fg]), bg), bg); };
+/* target per pair: a little margin over the minimum, more for High; white-on-accent stays reachable in dark themes */
+const genGoal = (p, lvl) => lvl === 'high' ? (p.fg[0] === '#' ? 4.5 : p.min >= 4.5 ? 7 : 4.5) : p.min + (lvl === 'soft' || p.fg[0] === '#' ? .05 : .3);
+/* Nudge OKLCH lightness of one colour (smallest step first, either direction) until test() passes */
+function tune(V, k, test, sync){
+  const was = V[k], o = toOk(was);
+  for (let i = 1; i <= 100; i++) for (const s of [1, -1]) {
+    const L = o.L + s * i * .01; if (L < -.005 || L > 1.005) continue;
+    V[k] = O(L, o.C, o.h); sync(); if (test()) return true;
+  }
+  V[k] = was; sync(); return false;
+}
+/* Make every pair reach its goal without breaking one that already passes. Locked keys never change.
+   Runs the standard goals first so a stricter level can never push a pair below its minimum. */
+function fixContrast(V, o, keep, pairs){
+  const sync = () => genSync(V, o, keep);
+  const levels = o.contrast === 'standard' ? ['standard'] : o.contrast === 'soft' ? ['soft'] : ['standard', 'high'];
+  const floor = new Set();
+  for (const lvl of levels) {
+    const stuck = new Set(), ok = p => genRatio(V, p) >= genGoal(p, lvl), safe = p => genRatio(V, p) >= genGoal(p, 'soft');
+    for (let pass = 0; pass < 4; pass++) {
+      let bad = 0, moved = 0;
+      for (const p of pairs) {
+        if (ok(p) || stuck.has(p)) continue; bad++;
+        const keepOk = pairs.filter(q => q !== p && ok(q)), keepSafe = [...floor].filter(q => q !== p);
+        const keys = (p.fg[0] === '#' ? [p.bg] : [p.fg, p.bg]).filter(k => !(k in keep) && k !== '--accent-light' && k !== '--link-internal');
+        if (p.fg === '--link-internal' && !('--accent-primary' in keep)) keys.unshift('--accent-primary');
+        /* first without costing any other pair its goal; if that is impossible, let others drop toward (not below) their minimum */
+        const atMin = pairs.filter(q => q !== p && genRatio(V, q) >= q.min), min = q => genRatio(V, q) >= q.min;
+        if (keys.some(k => tune(V, k, () => ok(p) && keepOk.every(ok) && keepSafe.every(safe), sync))
+          || keys.some(k => tune(V, k, () => ok(p) && atMin.every(min) && keepSafe.every(safe), sync))) moved++;
+        else stuck.add(p);
+      }
+      if (!bad || !moved) break;
+    }
+    pairs.forEach(p => { if (genRatio(V, p) >= genGoal(p, 'soft')) floor.add(p); });
+  }
+}
+/* Full palette for accent hex + options. keep: locked colours, left untouched. */
+function generate(hex, opts, keep = {}){
+  const o = Object.assign({}, GEN_DEF, opts), V = Object.assign(palette(hex, o), keep);
+  genSync(V, o, keep);
+  fixContrast(V, o, keep, PAIRS);
+  const base = SHADOW_BASE[genOut(o.type)], boost = o.type === 'black' ? 1.4 : 1;
+  SHADOW_KEYS.forEach((k, i) => { V[k] = SHADOW_FMT[i](+Math.min(1, base[i] * boost).toFixed(2)); });
+  return V;
+}
+/* Random but tasteful settings: avoids muddy olive hues unless muted. Keeps type and contrast. */
+function surprise(type, rnd = Math.random){
+  const pick = (a, w) => { let x = rnd() * w.reduce((s, v) => s + v); return a.find((_, i) => (x -= w[i]) < 0) ?? a[0]; };
+  const vibrancy = pick(['muted','balanced','vivid'], [2,5,3]), light = type === 'light', C = {muted:[.05,.09], balanced:[.11,.16], vivid:[.16,.24]}[vibrancy];
+  let h; do h = rnd() * 360; while (vibrancy !== 'muted' && (h > 70 && h < 125 || light && h > 45 && h <= 70) && rnd() < .85);
+  return {hex:O(light ? .5 + rnd() * .1 : .68 + rnd() * .1, C[0] + rnd() * (C[1] - C[0]), h), harmony:pick(HARMONY.map(x => x[0]), [2,3,2,2,1]), vibrancy, tint:Math.round(rnd() * 20) * 5};
+}
+/* Current palette plus the other harmonies and two nearby hues, same settings */
+/* (palettes are generated by the caller, so the strip can fill in after the main one is shown) */
+function variations(hex, o){
+  const hs = HARMONY.map(x => x[0]), i = Math.max(0, hs.indexOf(o.harmony)), a = toOk(hex), name = h => HARMONY.find(x => x[0] === h)[2];
+  const list = [{hex, o, label:'Current · ' + name(o.harmony)}];
+  [1,2,3,4].forEach(j => { const h = hs[(i + j) % hs.length]; list.push({hex, o:Object.assign({}, o, {harmony:h}), label:name(h)}); });
+  [-30, 30].forEach(dh => list.push({hex:O(a.L, a.C, a.h + dh), o, label:`${name(o.harmony)}, hue ${dh > 0 ? '+' : '−'}${Math.abs(dh)}°`}));
+  return list;
+}
+function applyGenerated(V, o, msg){
+  snap();
+  const keepOpt = {}; locks.forEach(k => { if (k in S.optional) keepOpt[k] = S.optional[k]; });
+  S.vars = clone(V);
+  OPT_KEYS.forEach(k => { S.optional[k] = k in keepOpt ? keepOpt[k] : (k === '--syntax-bold' || k === '--syntax-italic'); });
+  const t = genOut(o.type);
+  S.typeMode = detectType(S.vars) === t ? 'auto' : t;
+  S.autoHover = !locks.has('--accent-hover'); S.autoLight = !locks.has('--accent-light');
+  S.lightAlpha = (pc(S.vars['--accent-light']) || {a:.15}).a; S.shadowScale = o.type === 'black' ? 1.4 : 1; S.from = '';
+  origin = clone(S); lastGen = clone(S.vars); update(); syncTri();
+  if (msg) toast(msg + (locks.size ? ` · ${locks.size} locked kept` : ''), false, hi > 0 && UNDO);
 }
 
 /* ================= History ================= */
 let hist = [], hi = -1, ht;
 function snap(){
   clearTimeout(ht);
-  const s = JSON.stringify(S);
+  const s = JSON.stringify({S, origin});
   if (hist[hi] === s) return;
   hist = hist.slice(0, hi + 1); hist.push(s);
   if (hist.length > 150) hist.shift();
@@ -1524,7 +1677,13 @@ const snapSoon = () => { clearTimeout(ht); ht = setTimeout(snap, 350); };
 function step(d){
   snap();
   const n = hi + d; if (n < 0 || n >= hist.length) return;
-  hi = n; S = JSON.parse(hist[hi]); render(); updHist();
+  hi = n; ({S, origin} = JSON.parse(hist[hi])); render(); updHist(); syncTri();
+  toast(d < 0 ? 'Undone' : 'Redone');
+}
+/* Replace the whole theme as one undo step (any pending edit is kept as its own step), with Undo in the toast */
+function replaceAll(next, msg){
+  snap(); if (typeof next === 'function') next(); else S = next; origin = clone(S); update(); syncTri();
+  if (msg) toast(msg, false, hi > 0 && UNDO);
 }
 function updHist(){ $('undo').disabled = hi <= 0; $('redo').disabled = hi >= hist.length - 1; }
 function update(mode){ render(); mode === 'soon' ? snapSoon() : snap(); }
@@ -1611,7 +1770,7 @@ function buildApp(){
       <span class="sep" data-v="--border-primary"></span>
       <div class="modes" data-v="--border-primary"><button data-v="--text-secondary --bg-hover">Edit</button><button class="on" data-v="--accent-primary">Split</button><button data-v="--text-secondary">Preview</button></div>
     </div>
-    <div class="nd-split">
+    <div class="nd-split" data-m="split">
       <div class="nd-edit" data-v="--bg-primary"><div class="syntax-overlay" style="min-height:100%" data-v="--bg-primary --text-primary">${EDITOR}</div></div>
       <div class="nd-prev" data-v="--bg-primary --border-primary"><div class="markdown-preview">${PREVIEW}</div></div>
     </div>
@@ -1660,8 +1819,15 @@ function validate(){
 const ICONS = {
   chev:'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
   eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5l4 4M3 21l3-1 10.5-10.5-2-2L4 18z"/><path d="M13 4l1.5-1.5a2.1 2.1 0 013 3L16 7"/></svg>',
-  reset:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 103-6.7L3 8"/><path d="M3 3v5h5"/></svg>'
+  reset:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 103-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>',
+  unlock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 017.6-1.8"/></svg>'
 };
+function syncLock(k){
+  const r = rows[k]; if (!r) return; const on = locks.has(k);
+  r.el.classList.toggle('locked', on); r.lock.setAttribute('aria-pressed', on); r.lock.innerHTML = on ? ICONS.lock : ICONS.unlock;
+  r.lock.title = on ? 'Locked: kept when generating (click to unlock)' : 'Lock: keep this colour when generating';
+}
 const hasEye = 'EyeDropper' in window;
 const rows = {}, strips = [];
 const css = c => c ? toRgba(c, c.a) : 'transparent';
@@ -1671,30 +1837,54 @@ function makeRow(k, desc, o, optional){
   const id = 'c' + k.replace(/[^a-z0-9]/g, '');
   const fb = optional ? (o.fallback ? 'default ' + o.fallback : 'else uses ' + o.fallbackVar) : '';
   d.innerHTML = `<div class="sw"><i></i><input type="color" id="${id}" aria-label="${esc(desc)} colour"></div>
-    <div class="meta"><div class="lbl"><label for="${id}">${esc(desc)}</label><span class="dot" title="Changed from the starting value"></span></div><span class="vname">${esc(k)}</span></div>
-    <input class="hex" spellcheck="false" autocomplete="off" aria-label="${esc(k)} value">
+    <div class="meta"><div class="lbl"><label for="${id}">${esc(desc)}</label><span class="dot" title="Changed from the loaded theme"></span></div><span class="vname">${esc(k)}</span></div>
+    <input class="hex" spellcheck="false" autocomplete="off" aria-label="${esc(desc)} value (${esc(k)})">
     <div class="sub">
       ${o.alpha ? `<input type="range" min="0" max="100" step="1" aria-label="${esc(k)} opacity"><small>15%</small>` : ''}
       ${optional ? `<label class="inc"><input type="checkbox"> include</label><span class="fb">${esc(fb)}</span>` : ''}
     </div>
     <div class="tools">
       ${hasEye ? `<button class="tiny eye" type="button" title="Pick a colour from the screen" aria-label="Pick ${esc(desc)} from screen">${ICONS.eye}</button>` : ''}
-      <button class="tiny reset" type="button" title="Reset to starting value" aria-label="Reset ${esc(desc)}">${ICONS.reset}</button>
+      <button class="tiny reset" type="button" title="Reset to the loaded theme's value" aria-label="Reset ${esc(desc)}">${ICONS.reset}</button>
+      <button class="tiny lock" type="button" aria-label="Lock ${esc(desc)}" aria-pressed="false"></button>
     </div>`;
   const r = {el:d, i:d.querySelector('.sw i'), color:d.querySelector('input[type=color]'), hex:d.querySelector('.hex'),
-    alpha:d.querySelector('input[type=range]'), alphaV:d.querySelector('.sub small'), inc:d.querySelector('.inc input'), o, optional};
+    alpha:d.querySelector('input[type=range]'), alphaV:d.querySelector('.sub small'), inc:d.querySelector('.inc input'), lock:d.querySelector('.lock'), o, optional};
+  r.lock.addEventListener('click', () => { locks.has(k) ? locks.delete(k) : locks.add(k); syncLock(k); render(); });
   const alphaOf = () => (parseColor(S.vars[k]) || {a:1}).a;
   r.color.addEventListener('input', () => { const c = parseColor(r.color.value); setVar(k, o.alpha ? toRgba(c, alphaOf()) : r.color.value, 'soon'); });
-  r.hex.addEventListener('input', () => { const ok = !!parseColor(r.hex.value); r.hex.classList.toggle('bad', !ok); r.hex.setAttribute('aria-invalid', String(!ok)); if (ok) setVar(k, r.hex.value.trim(), 'soon'); });
-  r.hex.addEventListener('change', () => { if (!parseColor(r.hex.value)) { r.hex.value = S.vars[k]; r.hex.classList.remove('bad'); } r.hex.removeAttribute('aria-invalid'); snap(); });
+  /* Typing: a complete #rrggbb, #rrggbbaa or rgb()/hsl() applies at once; short hex and colour names wait for a
+     pause; 4, 5 and 7 digit hex (always half-typed) wait for Enter or leaving the field. So #123 or #1234 never flash on screen. */
+  let tt;
+  const applyTyped = () => { const v = r.hex.value.trim(); if (parseColor(v) && v !== S.vars[k]) setVar(k, v, 'soon'); };
+  r.hex.addEventListener('input', () => {
+    clearTimeout(tt);
+    const raw = r.hex.value.trim(), ok = !!parseColor(raw), partial = /^#?[0-9a-f]{0,8}$/i.test(raw) || /^[a-z]+$/i.test(raw) || /^(rgba?|hsla?)\(/i.test(raw);
+    r.hex.classList.toggle('bad', !ok && !partial); r.hex.setAttribute('aria-invalid', String(!ok && !partial));
+    if (!ok) return;
+    if (/^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(raw) || /\)$/.test(raw)) applyTyped();
+    else if (!/^#([0-9a-f]{4,5}|[0-9a-f]{7})$/i.test(raw)) tt = setTimeout(applyTyped, 700);
+  });
+  r.hex.addEventListener('change', () => {
+    clearTimeout(tt); applyTyped();
+    if (!parseColor(r.hex.value)) r.hex.value = S.vars[k];
+    r.hex.classList.remove('bad'); r.hex.removeAttribute('aria-invalid'); snap();
+  });
   r.hex.addEventListener('keydown', e => { if (e.key === 'Enter') r.hex.blur(); });
-  if (r.alpha) r.alpha.addEventListener('input', () => { const c = parseColor(S.vars[k]); setVar(k, toRgba(c, r.alpha.value / 100), 'soon'); });
+  if (r.alpha) r.alpha.addEventListener('input', () => {
+    const a = r.alpha.value / 100;
+    if (S.autoLight) { S.lightAlpha = a; deriveAccent(); update('soon'); }
+    else setVar(k, toRgba(parseColor(S.vars[k]), a), 'soon');
+  });
   if (r.inc) r.inc.addEventListener('change', () => { S.optional[k] = r.inc.checked; update(); });
   d.querySelector('.reset').addEventListener('click', () => {
     if (!origin) return;
-    S.vars[k] = origin.vars[k];
     if (optional) S.optional[k] = !!origin.optional[k];
+    S.vars[k] = origin.vars[k];
+    if (k === '--accent-hover') S.autoHover = origin.autoHover;
+    if (k === '--accent-light') { S.autoLight = origin.autoLight; S.lightAlpha = origin.lightAlpha; }
     if (k === '--accent-primary') deriveAccent();
+    if (k === '--bg-primary' && S.typeMode === 'auto') { applyShadows(); deriveAccent(); }
     update();
   });
   const eye = d.querySelector('.eye');
@@ -1705,18 +1895,18 @@ function makeRow(k, desc, o, optional){
   d.addEventListener('mouseleave', () => locate(null));
   d.addEventListener('focusin', () => locate(k));
   d.addEventListener('focusout', e => { if (!d.contains(e.relatedTarget)) locate(null); });
-  rows[k] = r;
+  rows[k] = r; syncLock(k);
   return d;
 }
 function buildGroups(){
   const host = $('groups');
   GROUPS.forEach((g, gi) => {
     const det = document.createElement('details');
-    det.className = 'card group'; det.open = gi < 4;
+    det.className = 'card group'; det.open = matchMedia('(max-width:980px)').matches ? gi === 0 : gi < 4;
     det.innerHTML = `<summary><h3>${esc(g.title.replace(' (optional)', ''))}${g.optional ? '<small>optional</small>' : ''}</h3><span class="strip"></span>${ICONS.chev}</summary>`;
     if (g.accent) {
       const opts = document.createElement('div'); opts.className = 'opts';
-      opts.innerHTML = `<label title="Hover colour follows the accent"><input type="checkbox" id="autoHover"> Auto hover</label><label title="Light background follows the accent at the chosen opacity"><input type="checkbox" id="autoLight"> Auto light</label>`;
+      opts.innerHTML = `<label title="Hover colour follows the accent"><input type="checkbox" id="autoHover"> Derive hover from accent</label><label title="Accent background follows the accent at the chosen opacity"><input type="checkbox" id="autoLight"> Derive background from accent</label>`;
       det.appendChild(opts);
     }
     const wrap = document.createElement('div'); wrap.className = 'rows';
@@ -1748,30 +1938,89 @@ PRESETS.forEach(p => {
     <span class="pt"><span>${esc(p.icon)} ${esc(p.name)}</span><small>${p.type === 'light' ? 'Light' : 'Dark'}</small></span>`;
   b.addEventListener('click', () => {
     const keep = !S.autoName, meta = {name:S.name, id:S.id, idEdited:S.idEdited, icon:S.icon, desc:S.desc, autoName:false};
-    S = loadPreset(p); S.from = p.id;
-    if (keep) Object.assign(S, meta);
-    origin = clone(S); update(); toast('Loaded ' + p.name);
+    const n = loadPreset(p); n.from = p.id;
+    if (keep) Object.assign(n, meta);
+    replaceAll(n, 'Loaded ' + p.name);
   });
   p.el = b; presetEl.appendChild(b);
 });
 
 /* ================= Generator ================= */
-let genType = 'dark';
-const setGenType = t => { genType = t; $('gen-type').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t)); };
-$('gen-type').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setGenType(b.dataset.t); });
+const GENSTORE = 'nd-theme-creator-gen', genC = $('gen-c'), tintEl = $('o-tint');
+const GO = Object.assign({}, GEN_DEF);
+let genSaved = false;
+try { const g = JSON.parse(store.get(GENSTORE)) || {};
+  for (const k in GEN_OPTS) if (GEN_OPTS[k].some(x => x[0] === g[k])) GO[k] = g[k];
+  if (GEN_TYPES.some(x => x[0] === g.type)) { GO.type = g.type; genSaved = true; }
+  if (g.tint >= 0 && g.tint <= 100) GO.tint = +g.tint;
+  if (/^#[0-9a-f]{6}$/i.test(g.hex)) genC.value = g.hex;
+} catch(e) {}
 const paintSw = id => { $(id + '-sw').style.setProperty('--c', $(id).value); };
-['gen-c','qBg','qTx','qAc'].forEach(id => $(id).addEventListener('input', () => paintSw(id)));
-$('gen').addEventListener('click', () => applyGenerated($('gen-c').value, genType, 'Palette generated'));
+/* the three-colour inputs start from the current theme */
+function syncTri(){
+  [['qBg','--bg-primary'],['qTx','--text-primary'],['qAc','--accent-primary']].forEach(([id, k]) => { const c = parseColor(S.vars[k]); if (c) { $(id).value = toHex(c); paintSw(id); } });
+}
+['qBg','qTx','qAc'].forEach(id => $(id).addEventListener('input', () => paintSw(id)));
+const genSw = () => { paintSw('gen-c'); tintEl.style.setProperty('--track', genC.value); };
+const saveGen = () => store.set(GENSTORE, JSON.stringify(Object.assign({hex:genC.value}, GO)));
+function syncOpts(){
+  $('gen-type').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === GO.type));
+  for (const k in GEN_OPTS) $('o-' + k).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === GO[k]));
+  tintEl.value = GO.tint; tintEl.setAttribute('aria-valuetext', GO.tint + '% tinted');
+}
+const setGenType = t => { GO.type = t; syncOpts(); };
+/* the palette on screen is still exactly what the generator made, so option changes can regenerate it */
+const FOLLOWS_ACCENT = ['--accent-hover','--accent-light','--link-color','--link-internal'];
+/* locked colours, and colours that only followed an edited locked accent, don't count as edits */
+const isLastGen = () => lastGen && ALL_KEYS.every(k => locks.has(k) || (locks.has('--accent-primary') && FOLLOWS_ACCENT.includes(k)) || S.vars[k] === lastGen[k]);
+const lockedNow = () => Object.fromEntries([...locks].filter(k => k in S.vars).map(k => [k, S.vars[k]]));
+const miniOf = V => `<span class="mini" style="--m-bg:${esc(V['--bg-primary'])};--m-side:${esc(V['--bg-secondary'])};--m-tx:${esc(V['--text-primary'])};--m-ac:${esc(V['--accent-primary'])}"><i class="m1"></i><i class="m2"></i><i class="m3"></i><i class="m4"></i></span>`;
+let genRun = 0;
+function runGen(msg){
+  const keep = lockedNow(), vs = variations(genC.value, Object.assign({}, GO)), run = ++genRun;
+  vs[0].V = generate(vs[0].hex, vs[0].o, keep);
+  applyGenerated(vs[0].V, vs[0].o, msg); saveGen(); showVars(vs);
+  /* fill the other swatches one per frame so the click stays responsive */
+  let i = 1;
+  const next = () => { if (run !== genRun || i >= vs.length) return; const v = vs[i++]; v.V = generate(v.hex, v.o, keep); v.btn.innerHTML = miniOf(v.V); v.btn.disabled = false; setTimeout(next, 0); };
+  setTimeout(next, 0);
+}
+function showVars(vs){
+  const box = $('vars'); box.textContent = '';
+  vs.forEach((v, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.innerHTML = v.V ? miniOf(v.V) : '<span class="mini"></span>'; b.disabled = !v.V; v.btn = b;
+    b.title = v.label; b.setAttribute('aria-label', 'Variation: ' + v.label); b.setAttribute('aria-pressed', i === 0);
+    b.addEventListener('click', () => {
+      box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      genC.value = v.hex; Object.assign(GO, v.o); genSw(); syncOpts(); saveGen();
+      /* rebuilt with the locks as they are now (they may have changed since the strip was made) */
+      applyGenerated(generate(v.hex, v.o, lockedNow()), v.o, v.label.replace(/^Current · /, ''));
+    });
+    box.appendChild(b);
+  });
+  $('vars-wrap').hidden = false;
+}
+const optBtn = (box, v, label, full, on) => {
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = label;
+  if (full) { b.title = full; b.setAttribute('aria-label', full); }
+  b.addEventListener('click', () => { on(v); syncOpts(); saveGen(); if (isLastGen()) runGen(); });
+  box.appendChild(b);
+};
+GEN_TYPES.forEach(([v, label]) => optBtn($('gen-type'), v, label, v === 'black' ? 'Black (deep dark, exported as a dark theme)' : '', v => { GO.type = v; }));
+for (const k in GEN_OPTS) GEN_OPTS[k].forEach(([v, label, full]) => optBtn($('o-' + k), v, label, full, v => { GO[k] = v; }));
+tintEl.addEventListener('input', () => { GO.tint = +tintEl.value; syncOpts(); });
+tintEl.addEventListener('change', () => { saveGen(); if (isLastGen()) runGen(); });
+genC.addEventListener('input', genSw);
+genC.addEventListener('change', () => { saveGen(); if (isLastGen()) runGen(); });
+$('gen').addEventListener('click', () => runGen('Palette generated'));
 $('rand').addEventListener('click', () => {
-  const t = Math.random() < .5 ? 'dark' : 'light';
-  const c = HX(Math.random() * 360, 55 + Math.random() * 35, t === 'dark' ? 62 + Math.random() * 12 : 42 + Math.random() * 10);
-  $('gen-c').value = c; paintSw('gen-c'); setGenType(t);
-  applyGenerated(c, t, 'Random ' + t + ' palette');
+  const r = surprise(GO.type);
+  genC.value = r.hex; Object.assign(GO, {harmony:r.harmony, vibrancy:r.vibrancy, tint:r.tint}); genSw(); syncOpts();
+  runGen(`${HARMONY.find(x => x[0] === r.harmony)[2]} · ${r.vibrancy}`);
 });
-$('qGo').addEventListener('click', () => { quickPalette($('qBg').value, $('qTx').value, $('qAc').value); S.from = ''; origin = clone(S); update(); toast('Palette derived from 3 colours'); });
+$('qGo').addEventListener('click', () => { replaceAll(() => { quickPalette($('qBg').value, $('qTx').value, $('qAc').value); S.from = ''; }, 'Palette derived from 3 colours'); });
 $('startover').addEventListener('click', () => {
-  if (!confirm('Discard the current theme and start over?')) return;
-  S = freshState(); applyShadows(); origin = clone(S); update(); toast('Started over');
+  replaceAll(() => { S = freshState(); applyShadows(); }, 'Started over');
 });
 
 /* ================= Theme details ================= */
@@ -1780,18 +2029,30 @@ $('fId').addEventListener('input', e => { S.id = slug(e.target.value) || ''; S.i
 $('fId').addEventListener('change', () => { if (!S.id) { S.id = slug(S.name) || 'my-theme'; S.idEdited = false; } $('fId').value = S.id; update(); });
 $('fIcon').addEventListener('input', e => { S.icon = e.target.value || '🎨'; update('soon'); });
 $('fDesc').addEventListener('input', e => { S.desc = e.target.value; update('soon'); });
-$('typeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.typeMode = b.dataset.t; applyShadows(); deriveAccent(); update(); });
+$('typeSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || S.typeMode === b.dataset.t) return;
+  S.typeMode = b.dataset.t; applyShadows(); deriveAccent(); update();
+  document.querySelectorAll('.toast.typ').forEach(t => t.remove());
+  /* a Light header on a dark palette makes NoteDiscovery draw light code and diagram colours on it (and the other way round) */
+  const t = S.typeMode, looks = detectType(S.vars);
+  if (t !== 'auto' && t !== looks) {
+    toast(`The background looks ${looks}, but the type is ${t}`, false, ['Adapt colours', () => {
+      genC.value = toHex(parseColor(S.vars['--accent-primary'])); GO.type = t; genSw(); syncOpts(); runGen(`Palette rebuilt as ${t}`);
+    }]);
+    const last = $('toasts').lastChild; if (last) last.classList.add('typ');
+  }
+});
 
 /* ================= Preview: tooltip, hover, click to edit ================= */
 const tip = $('tip');
-function jump(k){
+function jump(k, kbd){
   const r = rows[k];
   if (!r) { if (SHADOW_KEYS.includes(k)) { const d = $('shR').closest('details'); d.open = true; d.scrollIntoView({block:'center', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); } return; }
   const det = r.el.closest('details'); if (det) det.open = true;
   document.querySelectorAll('.row.flash').forEach(x => x.classList.remove('flash'));
   r.el.classList.add('flash');
   r.el.scrollIntoView({block:'center', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
-  if (matchMedia('(hover: hover)').matches) r.hex.focus({preventScroll:true});
+  if (kbd || matchMedia('(hover: hover)').matches) r.hex.focus({preventScroll:true});
   setTimeout(() => r.el.classList.remove('flash'), 1800);
 }
 let hovEl = null;
@@ -1802,20 +2063,48 @@ function clearHov(){ if (hovEl) hovEl.classList.remove('nd-hl'); hovEl = null; t
   host.addEventListener('pointermove', e => {
     if (e.pointerType === 'touch') return;
     const t = e.target.closest('[data-v]');
-    if (t !== hovEl) { if (hovEl) hovEl.classList.remove('nd-hl'); hovEl = t; if (t) t.classList.add('nd-hl'); }
-    if (!t) { tip.hidden = true; return; }
-    const keys = t.dataset.v.split(/\s+/).filter(Boolean).slice(0, 4);
-    tip.innerHTML = keys.map((k, i) => {
-      const v = eff(k) || '', c = parseColor(v), off = INFO[k] && INFO[k].optional && !S.optional[k];
-      return `<div>${c ? `<i style="--c:${esc(css(c))}"></i>` : ''}<b>${esc(k)}</b> <code>${esc(v.length > 34 ? v.slice(0, 34) + '…' : v)}</code>${off ? '<em>fallback</em>' : ''}${i === 0 && keys.length > 1 ? '<em>click to edit</em>' : ''}</div>`;
-    }).join('');
-    tip.hidden = false;
-    const w = tip.offsetWidth, hgt = tip.offsetHeight;
-    tip.style.left = Math.min(e.clientX + 14, innerWidth - w - 8) + 'px';
-    tip.style.top = (e.clientY + 18 + hgt > innerHeight ? e.clientY - hgt - 10 : e.clientY + 18) + 'px';
+    if (!t) { clearHov(); return; }
+    showTip(t, e.clientX, e.clientY);
   });
   host.addEventListener('pointerleave', clearHov);
+  /* keyboard: one tab stop per preview, arrow keys / Home / End move between parts (roving tabindex), Enter edits */
+  host.setAttribute('role', 'group');
+  host.setAttribute('aria-label', (id === 'app' ? 'Theme preview' : 'Status colours, buttons and shadows') + '. Use arrow keys to move between parts, Enter to edit a colour');
+  host.addEventListener('keydown', e => {
+    const t = e.target.closest('[data-v]'); if (!t) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jump(t.dataset.v.split(/\s+/)[0], true); return; }
+    if (e.key === 'Escape') { clearHov(); return; }
+    const els = pvEls(host), i = els.indexOf(t), mv = {ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1}[e.key];
+    const n = mv ? (i + mv + els.length) % els.length : e.key === 'Home' ? 0 : e.key === 'End' ? els.length - 1 : -1;
+    if (n < 0) return;
+    e.preventDefault(); t.tabIndex = -1; els[n].tabIndex = 0; els[n].focus();
+  });
+  host.addEventListener('focusin', e => {
+    const t = e.target.closest('[data-v]'); if (!t) return;
+    const r = t.getBoundingClientRect(); showTip(t, Math.max(8, r.left), r.bottom - 12);
+  });
+  host.addEventListener('focusout', e => { if (!host.contains(e.relatedTarget)) clearHov(); });
 });
+/* visible parts of a preview that carry colours, in reading order */
+const pvEls = host => [...host.querySelectorAll('[data-v]')].filter(el => el.offsetParent !== null);
+function initPvKeys(){
+  ['app','tokens'].forEach(id => pvEls($(id)).forEach((el, i) => {
+    el.tabIndex = i ? -1 : 0; el.setAttribute('role', 'button');
+    const k = el.dataset.v.split(/\s+/)[0]; el.setAttribute('aria-label', `Edit ${INFO[k] ? INFO[k].desc : k} (${k})`);
+  }));
+}
+function showTip(t, x, y){
+  if (t !== hovEl) { if (hovEl) hovEl.classList.remove('nd-hl'); hovEl = t; t.classList.add('nd-hl'); }
+  const keys = t.dataset.v.split(/\s+/).filter(Boolean).slice(0, 4), touch = !matchMedia('(hover: hover)').matches;
+  tip.innerHTML = keys.map((k, i) => {
+    const v = eff(k) || '', c = parseColor(v), off = INFO[k] && INFO[k].optional && !S.optional[k];
+    return `<div>${c ? `<i style="--c:${esc(css(c))}"></i>` : ''}<b>${esc(k)}</b> <code>${esc(v.length > 34 ? v.slice(0, 34) + '…' : v)}</code>${off ? '<em>fallback</em>' : ''}${i === 0 && keys.length > 1 ? `<em>${touch ? 'tap' : 'click'} to edit</em>` : ''}</div>`;
+  }).join('');
+  tip.hidden = false;
+  const w = tip.offsetWidth, hgt = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - w - 8)) + 'px';
+  tip.style.top = (y + 18 + hgt > innerHeight ? y - hgt - 10 : y + 18) + 'px';
+}
 addEventListener('scroll', clearHov, {passive:true, capture:true});
 addEventListener('blur', clearHov);
 
@@ -1894,12 +2183,18 @@ function renderExport(){
     <li>Pick “${esc(S.icon || '🎨')} ${esc(titleCase(id))}” in <b>Settings → Theme</b>.</li>
     <li>(Optional) to make it the default for new browsers, set this in <code>config.yaml</code>:<span class="snip">ui:\n  default_theme: ${esc(id)}</span></li>`;
 }
-function toast(msg, err){
+function toast(msg, err, act){
   const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.textContent = msg;
+  if (act) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = act[0];
+    b.addEventListener('click', () => { t.remove(); act[1](); });
+    t.appendChild(b); t.classList.add('act');
+  }
   const box = $('toasts'); box.appendChild(t);
   while (box.children.length > 3) box.firstChild.remove();
-  setTimeout(() => t.remove(), err ? 6000 : 2600);
+  setTimeout(() => t.remove(), err || act ? 6000 : 2600);
 }
+const UNDO = ['Undo', () => step(-1)];
 async function copyText(txt, okMsg){
   try { await navigator.clipboard.writeText(txt); toast(okMsg); }
   catch(e) {
@@ -1944,7 +2239,12 @@ function decodeShare(str){
     return cleanState({name:j.n, id:j.i, idEdited:true, icon:j.e, desc:j.d, typeMode:j.t, vars, optional, autoHover:j.h, autoLight:j.l, lightAlpha:j.a, shadowScale:j.s});
   } catch(e) { return null; }
 }
-$('share').addEventListener('click', () => copyText(location.href.split('#')[0] + '#t=' + encodeShare(), 'Share link copied'));
+const SHARE_HOME = 'https://adv3n10.github.io/NoteDiscovery-theme-creator/';
+/* a file:// link only opens on this computer, so share through the hosted copy instead */
+$('share').addEventListener('click', () => {
+  const local = location.protocol === 'file:';
+  copyText((local ? SHARE_HOME : location.href.split('#')[0]) + '#t=' + encodeShare(), local ? 'Share link copied (opens the online version)' : 'Share link copied');
+});
 
 /* ================= Import ================= */
 function importText(txt, filename = ''){
@@ -1954,7 +2254,7 @@ function importText(txt, filename = ''){
     let j = null; try { j = JSON.parse(txt); } catch(e) {}
     const s = cleanState(j);
     if (!s) { toast('Not a valid project file', true); return false; }
-    S = s; origin = clone(S); update(); toast('Project loaded'); return true;
+    replaceAll(s, 'Project loaded'); return true;
   }
   const vars = {}, body = txt.replace(/\/\*[\s\S]*?\*\//g, '');
   for (const [, k, v] of body.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;{}]+);/gi)) {
@@ -1969,9 +2269,9 @@ function importText(txt, filename = ''){
   const id = slug(idm ? idm[1] : filename.replace(/\.css$/i, '')) || 'imported';
   const type = tm ? tm[1] : detectType(vars);
   const p = {id, name:(nm && nm[1].length <= 80 && !/^Background colors$/i.test(nm[1]) ? nm[1] : titleCase(id)), icon:(PRESETS.find(x => x.id === id) || {}).icon || '🎨', type, vars};
-  S = loadPreset(p, {name:p.name, id, icon:p.icon}); S.typeMode = tm && type !== detectType(vars) ? type : 'auto';
-  if (own && own[2]) S.desc = own[2].slice(0, 200);
-  origin = clone(S); update(); toast('Imported ' + (filename || p.name));
+  const n = loadPreset(p, {name:p.name, id, icon:p.icon}); n.typeMode = tm && type !== detectType(vars) ? type : 'auto';
+  if (own && own[2]) n.desc = own[2].slice(0, 200);
+  replaceAll(n, 'Imported ' + (filename || p.name));
   if (!tm) setTimeout(() => toast('No @theme-type header: NoteDiscovery treats this theme as dark until you export it again'), 400);
   return true;
 }
@@ -2029,7 +2329,7 @@ function isMod(k){
 }
 function render(){
   renderPreview(); syncControls(); readability(); renderExport();
-  store.set(STORE, JSON.stringify({S, origin}));
+  store.set(STORE, JSON.stringify({S, origin, locks:[...locks]}));
 }
 
 /* ================= Shortcuts ================= */
@@ -2043,6 +2343,22 @@ document.addEventListener('keydown', e => {
   if (k === 'z' && !e.shiftKey) { e.preventDefault(); step(-1); }
   else if ((k === 'z' && e.shiftKey) || k === 'y') { e.preventDefault(); step(1); }
 });
+
+/* ================= Preview layout ================= */
+const PVSTORE = 'nd-theme-creator-pv';
+function setPvMode(m){
+  if (!['split','edit','prev'].includes(m)) m = 'split';
+  const sp = app.querySelector('.nd-split'); if (sp) sp.dataset.m = m;
+  $('pvMode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
+  app.querySelectorAll('.modes button').forEach((b, i) => b.classList.toggle('on', ['edit','split','prev'][i] === m));
+  store.set(PVSTORE, m); initPvKeys();
+}
+$('pvMode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setPvMode(b.dataset.m); });
+
+/* ================= Mobile: jump between colours and preview ================= */
+const topv = $('topv'), pvCanvas = app.closest('.canvas'); let pvSeen = false;
+new IntersectionObserver(([e]) => { pvSeen = e.isIntersecting; topv.querySelector('span').textContent = pvSeen ? 'Colours' : 'Preview'; }, {threshold:.25}).observe(pvCanvas);
+topv.addEventListener('click', () => (pvSeen ? $('controls') : pvCanvas).scrollIntoView({block:'start', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}));
 
 /* ================= Editor appearance ================= */
 const UI_MODES = ['system','light','dark'];
@@ -2065,13 +2381,14 @@ applyUi();
 (function boot(){
   buildApp(); buildGroups();
   document.querySelectorAll('#app button,#app input,#app a,#tokens button,#tokens a').forEach(n => n.tabIndex = -1);
+  setPvMode(store.get(PVSTORE));
   const hm = location.hash.match(/^#t=([A-Za-z0-9_-]+)/);
   const shared = hm && decodeShare(hm[1]);
   if (hm && !shared) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => toast('That share link is invalid or from an older version', true), 50); }
   {
     let saved = null; try { saved = JSON.parse(store.get(STORE)); } catch(e) {}
     let s = saved && cleanState(saved.S);
-    if (s) { S = s; origin = cleanState(saved.origin) || clone(S); }
+    if (s) { S = s; origin = cleanState(saved.origin) || clone(S); (Array.isArray(saved.locks) ? saved.locks : []).forEach(k => { if (COLOR_KEYS.includes(k)) locks.add(k); }); }
     else {
       let old = null; try { old = JSON.parse(store.get(OLD_STORE)); } catch(e) {}
       s = cleanState(old);
@@ -2079,22 +2396,22 @@ applyUi();
       else { S = freshState(); origin = clone(S); }
     }
   }
+  locks.forEach(syncLock);
   if (shared) {
     snap(); S = shared; origin = clone(S);
     history.replaceState(null, '', location.pathname + location.search);
-    setTimeout(() => toast('Opened shared theme. Press Ctrl+Z to go back to your previous one'), 50);
+    setTimeout(() => toast('Opened shared theme', false, UNDO), 50);
   }
   addEventListener('hashchange', () => {
     const m = location.hash.match(/^#t=([A-Za-z0-9_-]+)/); if (!m) return;
     const t = decodeShare(m[1]);
     history.replaceState(null, '', location.pathname + location.search);
     if (!t) { toast('That share link is invalid or from an older version', true); return; }
-    snap(); S = t; origin = clone(S); update(); toast('Opened shared theme. Press Ctrl+Z to go back');
+    replaceAll(t, 'Opened shared theme');
   });
-  setGenType(curType());
-  const V = S.vars;
-  $('qBg').value = toHex(parseColor(V['--bg-primary'])); $('qTx').value = toHex(parseColor(V['--text-primary'])); $('qAc').value = toHex(parseColor(V['--accent-primary']));
-  ['gen-c','qBg','qTx','qAc'].forEach(paintSw);
+  if (!genSaved) GO.type = curType();
+  syncOpts(); genSw();
+  syncTri();
   update();
 })();
 })();
