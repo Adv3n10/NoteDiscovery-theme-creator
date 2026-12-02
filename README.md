@@ -2,7 +2,21 @@
 
 A visual theme editor for [NoteDiscovery](https://www.notediscovery.com/). Pick colours, watch a live replica of the app update, and export a ready-to-use theme `.css` file.
 
-Single HTML file. No build step, no dependencies, works offline.
+**[Open the live version](https://adv3n10.github.io/NoteDiscovery-theme-creator/)**
+
+> **Unofficial.** This is a community tool and is not affiliated with or endorsed by the NoteDiscovery project.
+
+## Use it
+
+Best used on a desktop browser.
+
+Use the [live version](https://adv3n10.github.io/NoteDiscovery-theme-creator/), or download this repo and open `index.html` in any modern browser. It is a single file with no build step, no server and no outside requests, so it also works offline.
+
+1. Pick a built-in theme, generate a palette from one colour, or derive one from three colours.
+2. Fine-tune colours while watching the preview. Click any part of the preview to edit its colour.
+3. Name your theme in the top bar, check the Readability panel, then click **Download** to save the `.css`.
+
+To edit an existing theme, drop its `.css` (or a saved project `.json`) onto the import box, or paste its contents.
 
 ## Features
 
@@ -28,16 +42,6 @@ Single HTML file. No build step, no dependencies, works offline.
 - **Save project** as `.json` to keep optional toggles, auto settings and shadow intensity
 - Light, dark or system appearance for the editor itself
 - Keyboard shortcuts: `Ctrl+Z` undo, `Ctrl+Shift+Z` redo, `Ctrl+S` download
-
-## Usage
-
-Best used on a desktop browser.
-
-Use the [live version](https://adv3n10.github.io/NoteDiscovery-theme-creator/), or download this repo and open `index.html` in any modern browser. It is a single file with no build step and no server needed (fonts load from Google Fonts when online, and fall back to system fonts offline).
-
-1. Pick a built-in theme, generate a palette from one colour, or derive one from three colours.
-2. Fine-tune colours while watching the preview. Click any part of the preview to edit its colour.
-3. Name your theme in the top bar, check the Readability panel, then click **Download** to save the `.css`.
 
 ## Installing your theme
 
@@ -71,4 +75,4 @@ Built with Claude (Anthropic).
 
 ## License
 
-MIT, same as NoteDiscovery. This is an unofficial community tool and is not affiliated with the NoteDiscovery project.
+MIT, same as NoteDiscovery.
